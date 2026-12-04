@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f6f2">
+<meta name="description" content="Shelf Marks: a benchmark study of whether a classroom RAG chatbot's citations say what it says they say.">
+<title>Shelf Marks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE   a student's exhibit: personal, light, a bit handmade, never a dashboard
+   IDEA    closed-stack library request slips + margin pencil notes, tested before and after engineering fixes
+   PICTURE a pastel shelf of all 161 fragments; the chatbot's answer as one paragraph with each sentence marked in its slip colour
+   COLOUR  near-white paper, four carbon-slip pastels (blue found, canary pieced, pink made up, white no mark), graphite ink
+   TYPE    Hanken Grotesk for reading; Courier Prime for call numbers; Caveat for pencil notes
+   LAYOUT  short header, run switch & shelf; answer paragraph left, pulled slip right; scorecard; map + cutoff; lookup; method & sources */
+:root{color-scheme:light dark;
+--paper:light-dark(#fbfaf7,#1c1d22);--ink:light-dark(#24262d,#ecebe6);--muted:light-dark(#6b6d75,#a7a8ae);
+--rule:light-dark(#e6e3dc,#33353d);--plank:light-dark(#d9d3c7,#3b3d45);
+--blue:light-dark(#d6e6fb,#2c3d57);--blue-ink:light-dark(#2f5fa8,#9cc0f3);
+--canary:light-dark(#fbefb4,#4a4326);--canary-ink:light-dark(#8a6a00,#ecd47a);
+--pink:light-dark(#fbd5dc,#53303a);--pink-ink:light-dark(#c0304b,#f59aaa);
+--white:light-dark(#ffffff,#2a2b31);--white-ink:light-dark(#6b6d75,#b4b5ba);
+--pencil:light-dark(#4a4d57,#c9c8c2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--pink-ink);outline-offset:3px;border-radius:2px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--paper);padding:8px 12px;z-index:5}
+.skip:focus{left:16px}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin-inline:auto}
+.call{font-family:"Courier Prime",ui-monospace,monospace}
+.note{font-family:Caveat,"Segoe Print","Bradley Hand",cursive;color:var(--pencil);line-height:1.2}
+
+header{padding-bottom:0}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 40px;align-items:end}
+h1{font-size:clamp(44px,7vw,84px);line-height:.95;letter-spacing:-.035em;margin:0;font-weight:800}
+.by{font-size:16px;color:var(--muted);margin:10px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:0 18px;font-size:16px}
+nav a{text-decoration:none;padding:10px 0;color:var(--muted)}
+nav a:hover{color:var(--ink);text-decoration:underline}
+.intro{max-width:44em;margin:22px 0 0;font-size:clamp(18px,1.7vw,21px);line-height:1.55;text-wrap:pretty}
+.howto{max-width:46em;margin:14px 0 0;font-size:16px;color:var(--muted)}
+.howto b{color:var(--ink);font-weight:600}
+
+.controls{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;margin-top:24px}
+.runbar{display:inline-flex;border:1px solid var(--rule);background:var(--white);border-radius:999px;padding:3px;gap:4px}
+.runbtn{border:0;background:transparent;border-radius:999px;padding:7px 14px;min-height:38px;font-size:14px;font-weight:600;cursor:pointer;color:var(--muted);transition:background-color .15s,color .15s}
+.runbtn:hover{color:var(--ink)}
+.runbtn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.runnote{font-size:14px;color:var(--muted);margin:0}
+
+.shelfbox{margin-top:20px}
+.shelf{display:flex;align-items:flex-end;gap:2px;height:132px}
+.sp{flex:1 1 0;background:var(--c);border-radius:2px 2px 0 0;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.sp.g{flex:0 0 clamp(26px,3vw,36px);display:flex;justify-content:center;padding-top:7px;box-shadow:inset -3px 0 0 rgba(0,0,0,.06)}
+.sp.g i{font:700 12px/1 "Courier Prime",monospace;font-style:normal;background:var(--white);color:var(--ink);writing-mode:vertical-rl;transform:rotate(180deg);padding:5px 2px;border-radius:1px;height:max-content;box-shadow:0 0 0 1px var(--rule)}
+.sp.c{transform:translateY(-12px)}
+.sp.sel{transform:translateY(-24px);box-shadow:0 0 0 2px var(--ink)}
+.sp.miss{background:transparent;box-shadow:inset 0 0 0 1.5px var(--pink-ink)}
+.plank{height:10px;background:var(--plank);border-radius:0 0 3px 3px}
+.shelfkey{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;color:var(--muted);margin:10px 0 0}
+.shelfkey b{color:var(--ink);font-weight:500}
+
+.qs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.q{border:1px solid var(--rule);background:var(--white);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;font-size:15px;transition:background-color .15s,border-color .15s}
+.q:hover{border-color:var(--muted)}
+.q[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+.room{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+h2{font-size:clamp(28px,3.2vw,38px);line-height:1.12;letter-spacing:-.025em;margin:0 0 12px;font-weight:700;text-wrap:balance}
+.asked{font-size:14px;color:var(--muted);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.runpill{font:700 12px/1 "Courier Prime",monospace;padding:4px 8px;border-radius:3px;border:1px solid var(--rule);background:var(--white);color:var(--ink)}
+.lede{margin:0 0 22px;font-size:26px}
+.reply{font-size:18px;line-height:2;margin:0;padding:22px 24px;background:var(--white);border:1px solid var(--rule);border-radius:4px}
+.reply .who{display:block;font-size:14px;color:var(--muted);line-height:1.4;margin-bottom:8px}
+.s{display:inline;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;line-height:inherit;font-size:inherit}
+.s .hl{background:var(--hl);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 2px;border-radius:2px;transition:box-shadow .15s}
+.s:hover .hl{box-shadow:inset 0 -2px 0 var(--hi)}
+.s[aria-pressed=true] .hl{box-shadow:inset 0 -3px 0 var(--hi),0 0 0 1.5px var(--hi)}
+.s sup{font:700 12px/1 "Courier Prime",monospace;color:var(--hi);margin-left:3px;vertical-align:4px;white-space:nowrap}
+.s sup.implied{font-weight:400;border-bottom:1px dashed var(--hi)}
+.v-none .hl{background:none;border-bottom:1.5px dotted var(--muted);border-radius:0}
+.card-chip{font-style:italic;color:var(--muted)}
+.keyline{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--muted);margin:14px 0 0}
+.sw{display:inline-block;width:14px;height:14px;border-radius:2px;margin-right:6px;vertical-align:-2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.after{margin:18px 0 0;font-size:24px;max-width:30em}
+.after .call{font-size:15px;color:var(--ink)}
+
+.desk{position:sticky;top:20px}
+.slip{background:var(--sc);border-radius:2px;padding:26px 24px 24px;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 24px -16px rgba(0,0,0,.25)}
+.slip::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:radial-gradient(circle at 6px 0,var(--paper) 3px,transparent 3.5px) 0 0/12px 8px repeat-x}
+.slip .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px dashed color-mix(in srgb,var(--ink) 30%,transparent);padding-bottom:10px;margin-bottom:12px}
+.slip .no{font:700 28px/1 "Courier Prime",monospace}
+.slip .form{font:400 13px/1.3 "Courier Prime",monospace;text-align:right;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.field{font:400 13px/1.3 "Courier Prime",monospace;color:color-mix(in srgb,var(--ink) 65%,transparent);margin:14px 0 3px}
+.slip .quote{font-size:18px;line-height:1.45;margin:0;font-weight:500}
+.slip .ann{font-size:16px;margin:0}
+.slip .src{font-size:14px;margin:12px 0 0;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.verdict{display:flex;gap:14px;align-items:center;margin:0 0 4px}
+.stamp{display:inline-block;font:700 15px/1 "Courier Prime",monospace;color:var(--hi);border:2.5px solid var(--hi);padding:6px 9px 5px;border-radius:3px;white-space:nowrap}
+.slip .note{font-size:23px;margin:0}
+.idle{font-size:22px;margin:0}
+.back{display:none;margin-top:14px;font-size:15px}
+
+.alt{border-top:1px solid var(--rule)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:20px 0 34px}
+.legend div{background:var(--sc);border-radius:2px;padding:14px 16px 16px;box-shadow:0 0 0 1px color-mix(in srgb,var(--hi) 18%,transparent)}
+.legend p{margin:8px 0 0;font-size:15px}
+h3{font-size:20px;margin:0 0 10px;font-weight:700}
+
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px 32px;margin:24px 0 34px}
+.fig{background:var(--white);border:1px solid var(--rule);border-radius:4px;padding:18px 20px}
+.big{font-size:clamp(34px,4vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big .arrow{font-size:.55em;color:var(--muted);font-weight:600}
+.big .old{font-size:.6em;color:var(--muted);font-weight:600;text-decoration:line-through;text-decoration-thickness:2px}
+.figs p{margin:8px 0 0;font-size:15px}
+.figs .note{font-size:21px;margin-top:6px}
+
+.rows{display:grid;gap:10px;max-width:720px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.5em;gap:12px;align-items:center;font-size:16px}
+.bar{height:20px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 60%,transparent)}
+.bar span{display:block;height:100%;background:var(--sc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hi) 40%,transparent)}
+.row .n{text-align:right;font-variant-numeric:tabular-nums}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px 56px}
+.cols p{margin:0 0 14px;max-width:38em}
+.lead{max-width:44em;margin:0}
+
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px 32px;align-items:start;margin-top:22px}
+.mapbox{background:var(--white);border:1px solid var(--rule);border-radius:4px}
+#mapsvg{display:block;width:100%;height:auto}
+#mapsvg circle{cursor:pointer}
+#mapsvg .d{fill:var(--plank)}
+#mapsvg .d.h{fill:var(--blue-ink)}
+#mapsvg .d.c{stroke:var(--ink);stroke-width:3}
+#mapsvg .d.m{fill:none;stroke:var(--pink-ink);stroke-width:2.5;stroke-dasharray:4 3}
+#mapsvg .d.s{stroke:var(--pink-ink);stroke-width:4}
+#mapsvg .d.y{fill:var(--canary-ink)}
+#mapsvg .d.t{stroke:var(--ink);stroke-width:2}
+#mapsvg text{font:700 15px "Courier Prime",monospace;fill:var(--ink);pointer-events:none}
+.mapcap{font-size:22px;margin:10px 0 0;min-height:1.3em}
+.dotkey{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+.simbox{background:var(--white);border:1px solid var(--rule);border-radius:4px;padding:18px 20px}
+.simbox h3{margin:0 0 6px;font-size:18px}
+.simsub{margin:0 0 14px;font-size:14px;color:var(--muted)}
+.simlist{display:grid;gap:10px}
+.simrow{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px}
+.simtrack{position:relative;height:14px;background:color-mix(in srgb,var(--rule) 55%,transparent);border-radius:2px}
+.simfill{height:100%;border-radius:2px;background:var(--blue-ink)}
+.simfill.low{background:var(--pink-ink)}
+.simcut{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.75}
+.simnote{margin:12px 0 0;font-size:20px}
+
+.pick{display:inline-flex;gap:10px;align-items:center;margin:20px 0 6px;font-size:16px}
+.pick select{font:inherit;padding:9px 34px 9px 12px;min-height:44px;border:1px solid var(--rule);border-radius:4px;background-color:var(--white);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%2324262d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;appearance:none;-webkit-appearance:none;color:var(--ink);cursor:pointer}
+.mine-sum{font-size:24px;margin:14px 0 18px;max-width:34em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--sc,var(--white));border:1px solid var(--rule);border-radius:2px;padding:14px 16px 16px;font-size:15px}
+.card .call{font-weight:700;font-size:17px}
+.card q{display:block;margin:6px 0 10px;font-size:16px;quotes:none}
+.card .u{color:var(--muted);margin:0}
+.card .u b{color:var(--ink)}
+.card ul{margin:6px 0 0;padding-left:18px}
+.said{margin-top:26px}
+.said blockquote{margin:10px 0 0;padding:12px 16px;background:var(--sc);border-radius:2px;font-size:16px}
+.said blockquote p{margin:6px 0 0}
+.bib{max-width:48em;padding-left:22px;margin:16px 0 22px}
+.bib li{margin-bottom:8px;font-size:16px}
+footer{border-top:1px solid var(--rule);font-size:15px;color:var(--muted)}
+footer p{margin:0 0 4px}
+
+@media(max-width:960px){
+.room,.mapwrap{grid-template-columns:minmax(0,1fr)}
+.desk{position:static}
+.back{display:inline-block}
+}
+@media(max-width:600px){
+.head{grid-template-columns:minmax(0,1fr)}
+.qs{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*max(5vw,16px));padding:0 max(5vw,16px) 4px;scroll-padding-inline:max(5vw,16px)}
+.q{flex:none;scroll-snap-align:start}
+.shelf{height:104px;gap:1px}
+.reply{padding:18px 16px;font-size:17px}
+.slip{padding:24px 16px 20px;transform:none}
+.row{grid-template-columns:6.5em minmax(0,1fr) 2.2em}
+}
+@media(prefers-reduced-motion:reduce){.sp,.q{transition:none}}
+
+/* ---- Card-catalog reskin (Dec 4) ----
+   A reading room, not a dashboard: one book serif, typed call numbers only where a slip would be typed,
+   ruled ledgers instead of stat cards, square drawer-label buttons, reading-lamp green for anything active.
+   The pulled slip stays the one loud object on the page. */
+:root{
+--paper:light-dark(#f6f6f2,#191c1b);--ink:light-dark(#1f2a26,#e6e8e3);--muted:light-dark(#5d6661,#a3aba6);
+--rule:light-dark(#d4d8d1,#36403c);--plank:light-dark(#b9b2a3,#4a4f4c);--white:light-dark(#fdfdfb,#222625);
+--lamp:light-dark(#2d5443,#9cc7b2);--pencil:light-dark(#4b524e,#c4c9c4)}
+body{font:18px/1.6 Newsreader,Georgia,"Times New Roman",serif;font-optical-sizing:auto}
+b,strong{font-weight:600}
+.note{font-family:Newsreader,Georgia,serif;font-style:italic;font-weight:400;line-height:1.4}
+:focus-visible{outline-color:var(--lamp)}
+h1{font-weight:400;font-size:clamp(52px,8vw,104px);letter-spacing:-.02em;line-height:.9}
+.sub{font-size:clamp(21px,2.2vw,27px);font-style:italic;margin:14px 0 0;max-width:30em;line-height:1.3}
+.by{font-size:16px;margin-top:12px}
+nav a{font-size:16px}
+nav a:hover{color:var(--lamp)}
+h2{font-weight:500;letter-spacing:-.012em;font-size:clamp(30px,3.4vw,42px)}
+h3{font-weight:600;font-size:21px}
+.intro{font-size:clamp(19px,1.8vw,22px);line-height:1.5}
+.howto,.scope{font-size:17px;max-width:44em}
+.scope{margin:10px 0 0;color:var(--muted);border-left:3px solid var(--lamp);padding-left:14px}
+.scope b{color:var(--ink)}
+
+/* drawer-label controls */
+.runbar{border-radius:0;padding:0;gap:0;background:transparent;border:1px solid var(--ink)}
+.runbtn{border-radius:0;font:500 15px/1 Newsreader,Georgia,serif;padding:10px 16px;color:var(--ink)}
+.runbtn+.runbtn{border-left:1px solid var(--ink)}
+.runbtn[aria-pressed=true]{background:var(--lamp);color:var(--paper)}
+.runnote{font-size:15px;font-style:italic}
+.qs{gap:0;border-top:1px solid var(--rule);margin-top:26px}
+.q{border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;padding:10px 18px 10px 0;margin-right:18px;font-size:17px;min-height:44px}
+.q:hover{color:var(--lamp);border-color:var(--lamp)}
+.q[aria-pressed=true]{background:transparent;color:var(--lamp);border-bottom:3px solid var(--lamp);font-weight:600}
+.shelfkey,.keyline{font-size:15px}
+
+/* answer */
+.asked{font-size:15px}
+.runpill{border-radius:0;border-color:var(--ink);background:transparent}
+.lede{font-size:22px}
+.reply{border-radius:0;border:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);background:transparent;padding:18px 0 22px;font-size:19px;line-height:1.95}
+.reply .who{font-style:italic}
+.after{font-size:21px}
+
+/* slip: the one loud thing */
+.slip{border-radius:0}
+.slip .quote{font-weight:500;font-size:19px}
+.slip .note{font-size:19px}
+.slip .top{align-items:center}
+.slip .id{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.slip .id .stamp{font-size:13px;padding:5px 7px 4px;border-width:2px}
+.slip .why{margin:0 0 4px}
+.idle{font-size:20px}
+
+/* scorecard becomes a ledger */
+.figs{grid-template-columns:minmax(0,1fr);gap:0;margin:26px 0 40px;border-top:2px solid var(--ink);max-width:880px}
+.fig{display:grid;grid-template-columns:minmax(10.5em,auto) minmax(0,1fr);gap:4px 28px;align-items:baseline;background:transparent;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:16px 0}
+.fig>*:not(.big){grid-column:2}
+.fig .big{grid-row:1 / span 3}
+.big{font-weight:500;font-size:clamp(30px,3.4vw,40px);letter-spacing:-.01em}
+.big .old{font-weight:400}
+.figs p{margin:0;font-size:17px}
+.figs .note{font-size:17px;margin:2px 0 0}
+.legend{gap:12px}
+.legend div{border-radius:0}
+.bar,.bar span{border-radius:0}
+.row{font-size:17px}
+
+/* map, lookup */
+.mapbox,.simbox{border-radius:0;background:transparent;border:0;border-top:2px solid var(--ink)}
+.simbox{padding:14px 0 0}
+.mapcap,.simnote{font-size:18px}
+.pick select{border-radius:0;border-color:var(--ink);background-color:transparent}
+.mine-sum{font-size:21px}
+.card{border-radius:0}
+.said blockquote{border-radius:0}
+
+/* about, making-of, works cited */
+.about{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 64px}
+.about p{margin:0 0 14px;max-width:36em}
+.making{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px 28px;margin:22px 0 0;padding:0;list-style:none;counter-reset:st}
+.making li{counter-increment:st}
+.making img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--rule);background:var(--white)}
+.making p{margin:10px 0 0;font-size:16px}
+.making p::before{content:"Stage " counter(st) ". ";font-weight:600}
+.bib{list-style:none;padding-left:0}
+.bib li{padding-left:2.2em;text-indent:-2.2em;font-size:17px;margin-bottom:10px}
+.pub{font-style:italic;color:var(--ink)}
+.head{grid-template-columns:minmax(0,1fr)}
+h1{white-space:nowrap}
+nav{margin-top:6px;border-top:1px solid var(--rule)}
+nav a{padding:10px 0}
+footer{font-size:16px}
+@media(max-width:820px){.about{grid-template-columns:minmax(0,1fr)}.fig{grid-template-columns:minmax(0,1fr)}.fig>*:not(.big){grid-column:1}.fig .big{grid-row:auto}}
+@media(max-width:600px){.q{margin-right:14px}}
+
+/* ---- multi-page layout ---- */
+.page[hidden]{display:none}
+.mast{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.mastin{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 32px}
+.brand{font-size:24px;text-decoration:none;padding:12px 0;letter-spacing:-.01em}
+#pagenav{display:flex;flex-wrap:wrap;gap:0 20px;margin:0;border:0}
+#pagenav a{flex:none;padding:14px 0 12px;font-size:16px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent}
+#pagenav a:hover{color:var(--lamp)}
+#pagenav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--lamp)}
+html{scroll-padding-top:70px}
+.desk{top:76px}
+.hero h1{margin-top:8px}
+.startgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 72px;margin-top:36px;align-items:start}
+.startgrid .intro{margin:0 0 16px;max-width:34em}
+.finding{font-size:clamp(21px,2vw,25px);line-height:1.4;margin:22px 0;padding:18px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);max-width:28em}
+h2.small{font-size:21px;font-weight:600;margin:0 0 12px;letter-spacing:0}
+h2.small+ul,h2.small+ol{margin-top:0}
+.key{list-style:none;padding:0;margin:0 0 30px;display:grid;gap:8px}
+.key li{background:var(--sc);padding:10px 14px;font-size:17px;box-shadow:inset 0 0 0 1px var(--rule)}
+.toc{padding-left:1.4em;margin:0;display:grid;gap:8px;font-size:17px}
+.go{display:inline-block;background:var(--lamp);color:var(--paper);text-decoration:none;padding:12px 20px;font-size:18px;margin-top:8px}
+.go:hover{background:var(--ink)}
+.pagehead{padding-bottom:0}
+h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
+.pagehead .lead{max-width:44em}
+.padx{padding:0 max(5vw,16px);max-width:calc(1180px + 2*max(5vw,16px))}
+.next{margin:0;padding:22px 0 48px;font-size:20px}
+.next a{color:var(--lamp)}
+.page .band.alt{border-top:0}
+#p-start #about{border-top:1px solid var(--rule)}
+@media(max-width:860px){.startgrid{grid-template-columns:minmax(0,1fr)}.mastin{gap:0 18px}#pagenav{gap:0 14px;overflow-x:auto;flex-wrap:nowrap;max-width:100%}#pagenav a{white-space:nowrap}}
+
+/* merged fragments page, sim band, printouts */
+.mapblock{margin-top:44px}
+.mapblock .lead{margin-bottom:16px}
+.mapblock .mapbox{max-width:980px}
+#mapsvg .d.pn{fill:var(--paper);stroke:var(--canary-ink);stroke-width:2.5}
+#mapsvg .d.pg{fill:var(--canary-ink)}
+#mapsvg .d.pc{fill:var(--canary-ink);stroke:var(--ink);stroke-width:3}
+.simband{padding-top:8px}
+.simband .lead{margin-bottom:14px}
+.simband .simbox{max-width:720px}
+.benchh{margin-top:40px}
+.exhibits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:28px 36px;margin-top:18px}
+.printout{margin:0}
+.printout.wide{grid-column:1 / -1;max-width:860px}
+.printout figcaption{font-size:16px;margin-bottom:10px;max-width:40em}
+.printout pre{margin:0;padding:16px 18px;background:var(--white);border:1px solid var(--rule);border-top:2px solid var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font:400 13.5px/1.55 "Courier Prime",ui-monospace,monospace;color:var(--ink)}
+.rep{width:100%;border-collapse:collapse;font-size:16px;border-top:2px solid var(--ink)}
+.rep th,.rep td{padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);text-align:left;font-weight:400}
+.rep thead th{font-weight:600}
+.rep td{font-variant-numeric:tabular-nums;width:6em}
+.repnote{font-size:16px;margin:12px 0 0;max-width:44em}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="mast">
+<div class="wrap mastin">
+<a class="brand" href="#start">Shelf Marks</a>
+<nav aria-label="Pages" id="pagenav">
+<a href="#start">Start here</a><a href="#slips">The slips</a><a href="#scorecard">Scorecard</a><a href="#fragments">Your fragments</a><a href="#story">Research story</a><a href="#method">Method and sources</a>
+</nav>
+</div>
+</header>
+
+<main id="main">
+
+<div class="page" data-page="start" id="p-start">
+<section class="band hero" aria-labelledby="ttl">
+<div class="wrap">
+<h1 id="ttl">Shelf Marks</h1>
+<p class="sub">Do a chatbot&rsquo;s citations say what it says they say?</p>
+<p class="by">Arvind Marella, ENGL 178 Writing Machines, Fall 2026</p>
+<div class="startgrid">
+<div>
+<p class="intro">In a closed-stack library you can&rsquo;t browse the shelves. You copy a book&rsquo;s <b>shelf mark</b>, its call number, onto a request slip, and a librarian brings you that book. Our class chatbot answers questions from 161 fragments that students collected this semester, and after its sentences it writes call numbers like <span class="call">[#92]</span> to show which fragment each one came from.</p>
+<p class="intro">A citation like that looks like proof. I wanted to know how often the fragment really says what the sentence claims, and whether better search and stricter instructions would fix the answers where it doesn&rsquo;t. On this site you can pull the slip for any citation and read the fragment yourself.</p>
+<p class="finding">In our Nov 20 test run, all 101 of the chatbot&rsquo;s citations pointed to fragments it had actually been given, so by the usual check it never cited the wrong thing. When I read seven of its answers sentence by sentence, only 11 of 38 sentences said something the cited fragment supports.</p>
+<p class="scope"><b>Which chatbot is this?</b> Every answer on this site comes from our team&rsquo;s recorded test runs on Nov 20 and Nov 29, using <span class="call">llama3.2:3b</span>, a small model that runs on a laptop. The public <a href="https://writing-machines-rag.vercel.app/">Ask the Archive</a> chatbot now uses Claude Haiku 5.5, so its answers won&rsquo;t match these.</p>
+<p><a class="go" href="#slips">Pull the first slip</a></p>
+</div>
+<div>
+<h2 class="small">What the colors mean</h2>
+<ul class="key">
+<li style="--sc:var(--blue)"><b>Found.</b> The fragment says it, and the right student gets the credit.</li>
+<li style="--sc:var(--canary)"><b>Pieced.</b> Part of it is in the fragment. The rest is stretched, stitched together, or credited to the wrong student.</li>
+<li style="--sc:var(--pink)"><b>Made up.</b> The citation points to a real fragment, but the fragment doesn&rsquo;t say this, or says the opposite.</li>
+<li style="--sc:var(--white)"><b>No mark.</b> The sentence has no citation, so there is nothing to check it against.</li>
+</ul>
+<h2 class="small">How the site is laid out</h2>
+<ol class="toc">
+<li><a href="#slips">The slips</a>: pick a question, click a sentence, and read the fragment it cites.</li>
+<li><a href="#scorecard">Scorecard</a>: results for all 51 test questions, before and after our fixes.</li>
+<li><a href="#fragments">Your fragments</a>: whether the chatbot was ever given your fragments, what it said about them, and where they sit on a map of the archive.</li>
+<li><a href="#story">Research story</a>: how the site changed as the results came in.</li>
+<li><a href="#method">Method and sources</a>: the real test files, prompt, and results tables, plus limits and works cited.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="about" class="band alt" aria-labelledby="aboutt">
+<div class="wrap">
+<h2 id="aboutt">About this project</h2>
+<div class="about">
+<div>
+<p>Over the semester our ENGL 178 class built an archive of 161 fragments. Each one is a quotation from something we read or watched, plus the student&rsquo;s own annotation. Three of us turned the archive into a retrieval-augmented generation (RAG) chatbot. A search step finds the five fragments closest to a question, and a language model writes an answer from those five and cites each one by number. Yug Marwaha built the pipeline, Reyansh Sawant prepared the dataset, and I wrote the 51-question benchmark and made this site.</p>
+<p>The usual test for citations checks that each number points to a fragment the model was actually given. Shelf Marks checks whether the fragment says what the sentence claims.</p>
+</div>
+<div>
+
+<p><b>Getting around.</b> The pages in the bar at the top are in order, and each one ends with a link to the next. You don&rsquo;t need to log in, and the site works on a phone.</p>
+<p class="pub">Produced as part of Writing Machines at the LLM Lab, University of Wisconsin&ndash;Madison, Fall 2026.</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+<div class="page" data-page="slips" id="p-slips" hidden>
+<section class="band pagehead">
+<div class="wrap">
+<h2 class="ph">The slips</h2>
+<p class="lead">Each tab below is one question we asked the chatbot. Its answer is on the left, and each sentence is colored by what I found when I compared it with the fragment it cites. Click a sentence to see that fragment on the right. The two buttons switch between the original chatbot (Nov 20) and the version after our fixes (Nov 29).</p>
+<div class="controls">
+<div class="runbar" role="group" aria-label="Benchmark run">
+<button class="runbtn" type="button" data-run="v1" aria-pressed="true">Run 1: Nov 20 Baseline</button>
+<button class="runbtn" type="button" data-run="v2" aria-pressed="false">Run 2: Nov 29 After Fixes</button>
+</div>
+<p class="runnote" id="runnote"></p>
+</div>
+<div class="shelfbox" aria-hidden="true">
+<div class="shelf" id="shelf"></div>
+<div class="plank"></div>
+</div>
+<p class="shelfkey" id="shelfkey"></p>
+<div class="qs" id="qs" role="group" aria-label="Questions"></div>
+</div>
+</section>
+<main id="room" class="band">
+<div class="wrap room">
+<section aria-labelledby="qtitle">
+<p class="asked"><span class="runpill" id="runpill"></span><span>Question asked</span></p>
+<h2 id="qtitle"></h2>
+<p class="lede note" id="lede"></p>
+<div class="reply" id="reply"></div>
+<p class="keyline" id="keyline"></p>
+<p class="after note" id="after"></p>
+</section>
+<aside class="desk" id="desk" aria-label="Pulled slip" aria-live="polite"></aside>
+</div>
+</main>
+<section class="band simband" aria-labelledby="simt">
+<div class="wrap">
+<h3 id="simt">Why the chatbot got these five fragments</h3>
+<p class="lead simlead">The search step scores every fragment by how similar it is to the question (1.0 would be identical) and passes the top five to the model. On Nov 29 the chatbot refuses if even the best score is under 0.65.</p>
+<aside class="simbox" aria-label="Similarity scores vs cutoff">
+<p class="simsub" id="simsub"></p>
+<div class="simlist" id="simlist"></div>
+<p class="simnote note" id="simnote"></p>
+</aside>
+</div>
+</section>
+<div class="wrap padx"><p class="next"><a href="#scorecard">Next: the scorecard</a></p></div>
+</div>
+
+<div class="page" data-page="scorecard" id="p-scorecard" hidden>
+<section id="numbers" class="band alt" aria-labelledby="numt">
+<div class="wrap">
+<h2 id="numt">Every citation pointed to a real fragment. Better search didn&rsquo;t fix the rest.</h2>
+<p class="lead">We ran all 51 test questions twice. Before the second run on Nov 29, we added source titles to the search index, set a 0.65 similarity cutoff so the chatbot refuses questions the archive can&rsquo;t answer, and told the model to put a citation after every name. Search and refusals improved. The 3-billion-parameter model still left out citations and mixed up classmates.</p>
+<div class="figs" id="figs"></div>
+<div class="legend" id="legend"></div>
+<h3 id="rowtitle"></h3>
+<div class="rows" id="rows"></div>
+<p class="lead" style="margin-top:26px">Other studies have found the same gap. Liu, Zhang, and Liang (2023) found that only about half of the sentences written by commercial generative search engines were fully supported by their citations, and Wallat et al. (2024) showed that a citation can be correct without being the reason the model wrote the sentence.</p>
+</div>
+</section>
+<div class="wrap padx"><p class="next"><a href="#fragments">Next: look up your fragments</a></p></div>
+</div>
+
+
+
+<div class="page" data-page="fragments" id="p-fragments" hidden>
+<section id="yours" class="band alt" aria-labelledby="yourst">
+<div class="wrap">
+<h2 id="yourst">Your fragments</h2>
+<p class="lead">Pick a name to see which of that person&rsquo;s fragments the chatbot was given, which ones it cited, and what it said about them. The counts cover all 51 test questions in the selected run. The map at the bottom shows where those fragments sit in the archive.</p>
+<div class="controls"><div class="runbar" role="group" aria-label="Benchmark run">
+<button class="runbtn" type="button" data-run="v1" aria-pressed="true">Run 1: Nov 20 Baseline</button>
+<button class="runbtn" type="button" data-run="v2" aria-pressed="false">Run 2: Nov 29 After Fixes</button>
+</div></div>
+<label class="pick">Contributor <select id="who"></select></label>
+<div id="mine"></div>
+<div class="mapblock" id="map">
+<h3 id="mapt">Where these fragments sit in the archive</h3>
+<p class="lead">Each dot is one of the 161 fragments. Dots sit close together when their embeddings are similar. Embeddings are the lists of numbers the search step uses to compare a question with each fragment. The layout changes between runs because on Nov 29 each fragment&rsquo;s source title was embedded with it.</p>
+<div class="mapbox"><svg id="mapsvg" viewBox="0 0 1000 560" role="img" aria-labelledby="mapcap"></svg></div>
+<p class="shelfkey" id="mapkey"></p>
+<p class="mapcap note" id="mapcap" aria-live="polite">Click a dot to see whose fragment it is.</p>
+</div>
+</div>
+</section>
+<div class="wrap padx"><p class="next"><a href="#story">Next: the research story</a></p></div>
+</div>
+
+<div class="page" data-page="story" id="p-story" hidden>
+<section id="making" class="band alt" aria-labelledby="makingt">
+<div class="wrap">
+<h2 id="makingt">Research story: how the site was made</h2>
+<p class="lead">I ran the benchmark first and changed the design as the results came in. These are four versions of the page.</p>
+<ol class="making">
+<li><img src="stage1_first_design_blue.png" alt="First version: a dark blue dashboard of benchmark numbers" loading="lazy"><p>A dark dashboard of benchmark scores. It looked like a tech product and hid the sentences, so I dropped it.</p></li>
+<li><img src="stage2_request_slips.png" alt="Second version: the answer beside a pastel request slip" loading="lazy"><p>Request slips. Each sentence in an answer links to the fragment its citation points to.</p></li>
+<li><img src="stage3_made_up_slip.png" alt="A pink made-up slip for fragment 92" loading="lazy"><p>The first made-up slip. The chatbot said my own fragment, #92, argued the opposite of what I wrote.</p></li>
+<li><img src="stage4_map.png" alt="Map of all 161 fragments by similarity" loading="lazy"><p>The fragment map and the name lookup, so any student can see whether the chatbot ever used their fragments.</p></li>
+</ol>
+</div>
+</section>
+<div class="wrap padx"><p class="next"><a href="#method">Next: method and sources</a></p></div>
+</div>
+
+<div class="page" data-page="method" id="p-method" hidden>
+<section id="method" class="band alt" aria-labelledby="metht">
+<div class="wrap">
+<h2 id="metht">Method and sources</h2>
+<div class="cols">
+<div>
+<h3>How I checked</h3>
+<p><b>The 51 questions.</b> Our team wrote 20 questions that ask for one specific fragment, 10 about a source, 9 about a theme, 6 about a contributor, and 6 the archive can&rsquo;t answer. Each question has a list of the fragments that count as correct answers.</p>
+<p><b>Two runs.</b> Run 1 (Nov 20) used the original pipeline: <span class="call">nomic-embed-text</span> for search, <span class="call">llama3.2:3b</span> to write answers, the top five fragments per question, and temperature 0.2. Run 2 (Nov 29, saved as <span class="call">fixes4</span>) embedded each fragment&rsquo;s source title with it, added a 0.65 cosine similarity cutoff, and told the model to write citations as <span class="call">Name [#id]</span>.</p>
+<p><b>The slips.</b> For the seven answers on the slips page, I split each answer into sentences and compared each sentence with the full quotation and annotation of the fragment it cites.</p>
+</div>
+<div>
+<h3>Why shelf marks</h3>
+<p>The idea comes from Jonathan Basile&rsquo;s <i>Library of Babel</i> website, based on Jorge Luis Borges&rsquo;s 1941 story. Every page there has an exact address by hexagon, wall, shelf, and volume, which makes a page of random letters look as if it were stored somewhere. The name lookup borrows from the <i>Washington Post</i>&rsquo;s 2023 tool for searching the websites in Google&rsquo;s C4 dataset.</p>
+<p><b>Limits.</b> The sentence verdicts are my own reading of seven answers. The automatic counts on the scorecard cover all 51 questions. We tested one small model (3 billion parameters) so the whole system could run on a student laptop.</p>
+</div>
+</div>
+
+
+<h3 class="benchh">Inside the test</h3>
+<p class="lead">These are excerpts from the actual files our team ran, shown as text so you can read them.</p>
+<div class="exhibits">
+<figure class="printout">
+<figcaption><b>A test question.</b> Each line of <span class="call">benchmark/questions.jsonl</span> is one question, its type, and the fragments that count as correct (&ldquo;gold&rdquo;). An empty list means the archive can&rsquo;t answer it, so the right response is to refuse.</figcaption>
+<pre><code>{"qid": "L12", "type": "lookup",
+ "question": "Which fragment suggests data centers could be thought of as libraries?",
+ "gold": [92]}
+{"qid": "U01", "type": "unanswerable",
+ "question": "What did the class say about self-driving cars and Tesla's Autopilot?",
+ "gold": []}</code></pre>
+</figure>
+<figure class="printout">
+<figcaption><b>The model&rsquo;s instructions (Nov 29).</b> The rules every answer was written under, from <span class="call">rag/generate.py</span>. The second rule is the citation fix.</figcaption>
+<pre><code>Rules:
+- Use only the fragments below and do not add outside claims.
+- Every sentence that uses a fragment must include its exact
+  bracketed number from the Fragments list below, paired directly
+  with the contributor's name when you name them ...
+  Never invent or reuse an example ID.
+- Note whether each point comes from the quotation or the
+  student's annotation.
+- If a fragment clearly connects to the question (even using
+  different words), answer from it with [#id]; only say the
+  fragments don't answer if none are relevant.</code></pre>
+</figure>
+<figure class="printout">
+<figcaption><b>The refusal cutoff (Nov 29).</b> If the best search score is below 0.65, the chatbot returns a fixed refusal and the model never runs. From <span class="call">rag/generate.py</span> and <span class="call">rag/config.py</span>.</figcaption>
+<pre><code>MIN_SIMILARITY = 0.65
+NO_ANSWER = "The archive doesn't cover this. None of its
+             fragments answer the question."
+
+def answer_or_refuse(question, hits, entrant=None):
+    if (config.MIN_SIMILARITY is not None and not entrant and hits
+            and hits[0][0] &lt; config.MIN_SIMILARITY):
+        return config.NO_ANSWER
+    return answer(question, [r for _, r in hits])</code></pre>
+</figure>
+<figure class="printout wide">
+<figcaption><b>Benchmark reports, side by side.</b> Figures copied from the two generated reports (<span class="call">results/2026-11-20_0421/report.md</span> and <span class="call">results/fixes4/report.md</span>), 51 questions each.</figcaption>
+<table class="rep">
+<thead><tr><th scope="col">Measure</th><th scope="col">Nov 20</th><th scope="col">Nov 29</th></tr></thead>
+<tbody>
+<tr><th scope="row">Correct fragment in the chatbot&rsquo;s top five search results</th><td>91%</td><td>98%</td></tr>
+<tr><th scope="row">Same test, plain keyword search with no AI (BM25)</th><td>91%</td><td>100%</td></tr>
+<tr><th scope="row">Citations to a fragment the model wasn&rsquo;t given</th><td>0%</td><td>0%</td></tr>
+<tr><th scope="row">Citations that are correct-answer (gold) fragments</th><td>78%</td><td>89%</td></tr>
+<tr><th scope="row">Answerable questions with no citation at all</th><td>16%</td><td>16%</td></tr>
+<tr><th scope="row">Unanswerable questions refused</th><td>83%</td><td>100%</td></tr>
+<tr><th scope="row">&hellip;and refused with no citations attached</th><td>50%</td><td>100%</td></tr>
+<tr><th scope="row">Median seconds per answer</th><td>15.3</td><td>11.4</td></tr>
+</tbody>
+</table>
+<p class="repnote">Plain keyword search found the right fragment as often as the chatbot&rsquo;s AI search in both runs. The citation problems on this site come from the model writing the answer, not from search.</p>
+</figure>
+</div>
+
+<h3 id="sources" style="margin-top:40px">Works Cited</h3>
+<ul class="bib">
+<li>Basile, Jonathan. <i>Library of Babel</i>. 2015, <a href="https://libraryofbabel.info">libraryofbabel.info</a>.</li>
+<li>Bloch, William Goldbloom. <i>The Unimaginable Mathematics of Borges&rsquo; Library of Babel</i>. Oxford UP, 2008.</li>
+<li>Borges, Jorge Luis. &ldquo;The Library of Babel.&rdquo; 1941.</li>
+<li>Gao, Tianyu, et al. &ldquo;Enabling Large Language Models to Generate Text with Citations.&rdquo; <i>Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing</i>, Association for Computational Linguistics, 2023, pp. 6465&ndash;88, <a href="https://aclanthology.org/2023.emnlp-main.398">aclanthology.org/2023.emnlp-main.398</a>.</li>
+<li>Gebru, Timnit, et al. &ldquo;Datasheets for Datasets.&rdquo; <i>Communications of the ACM</i>, vol. 64, no. 12, 2021, pp. 86&ndash;92.</li>
+<li>Hao, Karen. <i>Empire of AI</i>. Penguin Press, 2025.</li>
+<li>Liu, Nelson F., et al. &ldquo;Evaluating Verifiability in Generative Search Engines.&rdquo; <i>Findings of the Association for Computational Linguistics: EMNLP 2023</i>, Association for Computational Linguistics, 2023, pp. 7001&ndash;25, <a href="https://aclanthology.org/2023.findings-emnlp.467">aclanthology.org/2023.findings-emnlp.467</a>.</li>
+<li>Mitchell, Margaret, et al. &ldquo;Model Cards for Model Reporting.&rdquo; <i>Proceedings of the Conference on Fairness, Accountability, and Transparency</i>, ACM, 2019, pp. 220&ndash;29, <a href="https://doi.org/10.1145/3287560.3287596">doi.org/10.1145/3287560.3287596</a>.</li>
+<li>Schaul, Kevin, et al. &ldquo;Inside the Secret List of Websites That Make AI like ChatGPT Sound Smart.&rdquo; <i>The Washington Post</i>, 19 Apr. 2023.</li>
+<li>Wallat, Jonas, et al. &ldquo;Correctness Is Not Faithfulness in RAG Attributions.&rdquo; <i>arXiv</i>, 2024, <a href="https://arxiv.org/abs/2412.18004">arxiv.org/abs/2412.18004</a>.</li>
+<li><i>The Writing Machines Archive</i>. ENGL 178, U of Wisconsin&ndash;Madison, Fall 2026, <a href="https://amarella1697.github.io/ENGL-178-Writing-Machines-Website/">amarella1697.github.io/ENGL-178-Writing-Machines-Website</a>.</li>
+</ul>
+<p class="lead">The fragments and annotations belong to the ENGL 178 students and Prof. Ainehi Edoro, who wrote them. Models: <span class="call">llama3.2:3b</span> (Meta) and <span class="call">nomic-embed-text</span> (Nomic), run locally with Ollama.</p>
+</div>
+</section>
+</div>
+
+</main>
+
+<footer class="band">
+<div class="wrap">
+<p>Arvind Marella. ENGL 178 Writing Machines, Prof. Ainehi Edoro, UW&ndash;Madison, Fall 2026.</p>
+<p>Chatbot pipeline by Yug Marwaha, archive dataset by Reyansh Sawant, benchmark and this site by Arvind Marella.</p>
+<p class="pub">Produced as part of Writing Machines at the LLM Lab, University of Wisconsin&ndash;Madison, Fall 2026.</p>
+<p>Also from our group: <a href="https://amarella1697.github.io/ENGL-178-Writing-Machines-Website/">the class archive</a> and the <a href="https://writing-machines-rag.vercel.app/">Ask the Archive chatbot</a>.</p>
+</div>
+</footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent.replace(/<\\\//g, '</'));
+const F = D.fragments;
+const V = {
+  found: {name: 'Found', stamp: 'FOUND', bg: 'var(--blue)', hi: 'var(--blue-ink)', text: 'The fragment says it, and the right student gets the credit.'},
+  pieced: {name: 'Pieced', stamp: 'PIECED', bg: 'var(--canary)', hi: 'var(--canary-ink)', text: 'Part of it is in the fragment. The rest is stretched, stitched together, or credited to the wrong student.'},
+  made: {name: 'Made up', stamp: 'MADE UP', bg: 'var(--pink)', hi: 'var(--pink-ink)', text: 'The citation points to a real fragment, but the fragment doesn’t say this, or says the opposite.'},
+  none: {name: 'No shelf mark', stamp: 'NO MARK', bg: 'var(--white)', hi: 'var(--white-ink)', text: 'Nothing is cited. It might be true, but there is nothing to check it against.'}
+};
+const ORDER = ['found', 'pieced', 'made', 'none'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const SHORT = {
+  libraries: 'Data centers as libraries',
+  empire: 'Karen Hao’s Empire of AI',
+  emotion: 'Measuring emotion',
+  children: 'How children and AI learn',
+  autopilot: 'Self-driving cars',
+  eliza: 'ELIZA 1966',
+  'alarm-clock': 'Deep Blue and the alarm clock'
+};
+const phone = () => matchMedia('(max-width:960px)').matches;
+const noMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let runKey = 'v1';
+const curRun = () => D.runs[runKey];
+let ex = curRun().exhibits[0];
+let sel = -1;
+
+let seed = 11;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const CLOTH = ['#a9c3e8', '#c7d8f2', '#f2c3cc', '#f4dd9a', '#cfc6ec', '#b9d9d0', '#e7ddd0', '#9fb6dd', '#f6cfb8'];
+const CLOTH_NIGHT = ['#3d5579', '#4a5f80', '#6e4650', '#6b5f35', '#55507a', '#3f5f58', '#5a544c', '#36496b', '#6e5345'];
+const look = D.shelf.map(() => ({h: 55 + rnd() * 45, k: Math.floor(rnd() * CLOTH.length)}));
+const night = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+
+function drawShelf() {
+  const given = new Set(ex.given), cited = new Set(ex.cited), missed = new Set([...ex.missed, ...ex.unpulled]);
+  const selRef = sel >= 0 ? ex.s[sel].ref : null;
+  const pal = night() ? CLOTH_NIGHT : CLOTH;
+  $('shelf').innerHTML = D.shelf.map(([id], i) => {
+    const L = look[i], g = given.has(id);
+    const cls = ['sp'];
+    if (g) cls.push('g');
+    if (cited.has(id)) cls.push('c');
+    if (selRef === id) cls.push('sel');
+    if (missed.has(id)) cls.push('miss');
+    return `<div class="${cls.join(' ')}" style="--c:${pal[L.k]};height:${g ? 100 : L.h}%">${g ? `<i>#${id}</i>` : ''}</div>`;
+  }).join('');
+  const parts = [`<span><b>${D.shelf.length}</b> fragments in the archive</span>`, `<span><b>Standing tall:</b> the ${ex.given.length} fragments the search step gave the chatbot</span>`, `<span><b>Pulled forward:</b> ${ex.cited.length ? 'the ones it cited' : 'none, because it cited nothing'}</span>`];
+  if (ex.missed.length) parts.push(`<span><b>Outlined:</b> the ${ex.missed.length} right fragment${ex.missed.length === 1 ? '' : 's'} it never saw</span>`);
+  if (ex.unpulled.length) parts.push(`<span><b>Outlined:</b> given to the chatbot, never cited</span>`);
+  $('shelfkey').innerHTML = parts.join('');
+}
+
+function slipHTML(s, i) {
+  const v = V[s.v];
+  const stamp = `<span class="stamp">${v.stamp}</span>`;
+  const verdict = `<p class="note why">${esc(s.why)}</p>`;
+  const back = `<a class="back" href="#s${i}">Back to the answer</a>`;
+  if (s.ref == null) {
+    return `<div class="slip" style="--sc:${v.bg};--hi:${v.hi}"><div class="top"><span class="id"><span class="no">no call no.</span>${stamp}</span><span class="form">sentence ${i + 1}</span></div>${verdict}<p class="field">On the shelf</p><p class="ann">Nothing. This sentence doesn’t cite any fragment.</p>${back}</div>`;
+  }
+  const f = F[s.ref];
+  const pos = ex.given.indexOf(s.ref);
+  return `<div class="slip" style="--sc:${v.bg};--hi:${v.hi}">
+    <div class="top"><span class="id"><span class="no">#${s.ref}</span>${stamp}</span><span class="form">${pos >= 0 ? `search result ${pos + 1} of 5` : 'not given to the chatbot'}<br>sentence ${i + 1}</span></div>
+    ${verdict}
+    <p class="field">${f.is_quote ? 'Quotation' : 'Fragment, not a direct quotation'}</p>
+    <p class="quote">${esc(f.fragment)}</p>
+    <p class="field">Annotation by ${esc(f.entrant)}, filed under ${esc(f.category)}</p>
+    <p class="ann">${esc(f.annotation)}</p>
+    ${f.source ? `<p class="src">${esc(f.source)}</p>` : ''}
+    ${back}
+  </div>`;
+}
+
+function drawDesk() {
+  $('desk').innerHTML = sel >= 0 ? slipHTML(ex.s[sel], sel) :
+    `<div class="slip" style="--sc:var(--white);--hi:var(--white-ink)"><p class="idle note">Click any sentence in the answer to see the fragment it cites.</p></div>`;
+}
+
+function drawAnswer() {
+  $('runpill').textContent = curRun().label.toUpperCase();
+  $('qtitle').textContent = ex.q;
+  $('lede').textContent = ex.lede;
+  const sec = ex.seconds === 0 ? '0.0 seconds (stopped by 0.65 cutoff)' : `${Math.round(ex.seconds)} seconds`;
+  $('reply').innerHTML = `<span class="who">The chatbot answered (${sec}):</span>` + ex.s.map((s, i) => {
+    const v = V[s.v];
+    const mark = s.ref == null ? '' : `<sup class="${s.tagged ? '' : 'implied'}">#${s.ref}</sup>`;
+    const body = s.t === 'CARD' ? `<span class="card-chip">[reprints fragment #${s.ref}]</span>` : esc(s.t);
+    return `<button class="s v-${s.v}" id="s${i}" type="button" style="--hl:${v.bg};--hi:${v.hi}" aria-pressed="${i === sel}" aria-label="Sentence ${i + 1}, ${v.name}"><span class="hl">${body}</span>${mark}</button> `;
+  }).join('');
+  const count = {}; ex.s.forEach(s => count[s.v] = (count[s.v] || 0) + 1);
+  $('keyline').innerHTML = ORDER.filter(k => count[k]).map(k => `<span><i class="sw" style="background:${V[k].bg}"></i>${count[k]} ${V[k].name.toLowerCase()}</span>`).join('');
+  const notes = [];
+  if (ex.unpulled.length) notes.push(`It was also given <span class="call">#${ex.unpulled[0]}</span>, Colleen’s fragment about AI and children, and never used it.`);
+  if (ex.missed.length && ex.slug === 'empire') {
+    notes.push(runKey === 'v1'
+      ? `The fragments that actually quote Hao are <span class="call">#${ex.missed.join(' #')}</span>. Search missed all five because source titles weren’t part of what it searched.`
+      : `With source titles searched, it found and cited 4 of the 5 (<span class="call">#90 #106 #118 #159</span>). Only <span class="call">#${ex.missed[0]}</span> fell outside the top five results.`);
+  }
+  if (ex.missed.length && ex.slug === 'eliza') {
+    notes.push(`Fragment <span class="call">#60</span> quotes ELIZA, but it ranked below the top five results. On Nov 29 the 0.65 cutoff refused the question outright.`);
+  }
+  if (!ex.cited.length && ex.seconds > 0) notes.push('No citations at all. To check any of it, you’d have to search the archive yourself.');
+  $('after').innerHTML = notes.join(' ');
+  $('after').hidden = !notes.length;
+  drawDesk();
+}
+
+const SVGW = 1000, SVGH = 560, PAD = 26;
+const pos = id => { const [x, y] = D.maps[runKey][id]; return [PAD + x * (SVGW - 2 * PAD), PAD + y * (SVGH - 2 * PAD)]; };
+let mine = null;
+function drawMap() {
+  const use = curRun().use;
+  const ids = Object.keys(D.maps[runKey]).map(Number);
+  const st = id => !mine || !mine.has(id) ? 0 : use[id][1] > 0 ? 3 : use[id][0] > 0 ? 2 : 1;
+  ids.sort((a, b) => st(a) - st(b));
+  let out = '';
+  for (const id of ids) {
+    const [x, y] = pos(id), s = st(id), cls = ['d'];
+    let r = 6;
+    if (s === 1) { cls.push('pn'); r = 9; }
+    if (s === 2) { cls.push('pg'); r = 10; }
+    if (s === 3) { cls.push('pc'); r = 10; }
+    out += `<circle class="${cls.join(' ')}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" data-id="${id}"><title>#${id}, ${esc(D.lib[id][0])}</title></circle>`;
+    if (s) out += `<text x="${(x + r + 4).toFixed(1)}" y="${(y + 5).toFixed(1)}">#${id}</text>`;
+  }
+  $('mapsvg').innerHTML = out;
+  const who = $('who').value;
+  $('mapsvg').setAttribute('aria-label', `Map of all 161 fragments (${curRun().label}), with ${who}'s fragments marked.`);
+  $('mapkey').innerHTML = [
+    `<span><i class="dotkey" style="background:var(--plank)"></i>other students&rsquo; fragments</span>`,
+    `<span><i class="dotkey" style="box-shadow:inset 0 0 0 2px var(--canary-ink)"></i>${esc(who)}: never given to the chatbot</span>`,
+    `<span><i class="dotkey" style="background:var(--canary-ink)"></i>given, never cited</span>`,
+    `<span><i class="dotkey" style="background:var(--canary-ink);box-shadow:0 0 0 2.5px var(--ink)"></i>given and cited</span>`].join('');
+  drawSim();
+}
+
+function drawSim() {
+  const top = ex.scores[0];
+  const cutPct = 65;
+  $('simsub').textContent = runKey === 'v1'
+    ? 'The Nov 20 version had no cutoff, so all five fragments went to the model whatever their score.'
+    : (top < 0.65
+        ? `The top score (${top.toFixed(3)}) is below 0.65, so the Nov 29 version refused before the model wrote anything.`
+        : `The top score (${top.toFixed(3)}) is above 0.65, so the fragments went to the model.`);
+  $('simlist').innerHTML = ex.given.map((id, idx) => {
+    const sc = ex.scores[idx];
+    const pct = Math.min(100, Math.max(0, sc * 100)).toFixed(1);
+    const low = runKey === 'v2' && ex.scores[0] < 0.65;
+    return `<div class="simrow"><span class="call">#${id}</span><div class="simtrack"><div class="simfill${low ? ' low' : ''}" style="width:${pct}%"></div><div class="simcut" style="left:${cutPct}%" title="0.65 cutoff"></div></div><span class="call">${sc.toFixed(3)}</span></div>`;
+  }).join('');
+  $('simnote').textContent = ex.slug === 'eliza' && runKey === 'v2'
+    ? 'The cutoff that refused the self-driving car question also refused this ELIZA question, which the archive can answer.'
+    : ex.slug === 'autopilot' && runKey === 'v2'
+      ? 'Refused at 0.622, below the 0.65 cutoff, before the language model ran.'
+      : 'The vertical line marks the 0.65 similarity cutoff.';
+}
+
+$('mapsvg').addEventListener('click', e => {
+  const c = e.target.closest('circle'); if (!c) return;
+  const id = c.dataset.id, L = D.lib[id], u = curRun().use[id];
+  $('mapcap').textContent = `#${id}, ${L[0]}: “${L[2]}” (${curRun().label}: given to the chatbot ${u[0]} time${u[0] === 1 ? '' : 's'} across 51 questions, cited ${u[1]}.)`;
+});
+
+function drawScorecard() {
+  const S1 = D.runs.v1.stats, S2 = D.runs.v2.stats;
+  const rows = [
+    [`${S2.hit5}<small>/${S2.answerable}</small>`, `${S1.hit5}/${S1.answerable}`,
+     'answerable questions had a correct fragment in the top five search results. Questions that name a source went from 7 of 10 to 10 of 10.',
+     'search improved'],
+    [`${S2.gold_prec}%`, `${S1.gold_prec}%`,
+     'of citations pointed to a fragment we had marked as a correct answer. Neither run cited a fragment it hadn’t been given.',
+     'citations got more precise'],
+    [`${S2.unans_clean}<small>/${S2.unanswerable}</small>`, `${S1.unans_clean}/${S1.unanswerable}`,
+     'questions the archive can’t answer were refused with no citations attached. On Nov 29 the cutoff refused them before the model ran.',
+     'it also refused one question the archive can answer (ELIZA)'],
+    [`${S2.uncited}<small>/${S2.answerable}</small>`, `${S1.uncited}/${S1.answerable}`,
+     'answerable questions got answers with no citations at all, including T07, which named three classmates anyway.',
+     'no change'],
+    [`${S2.never_handed}<small>/${D.shelf.length}</small>`, `${S1.never_handed}/${D.shelf.length}`,
+     'fragments never reached the chatbot in any of the 51 questions.',
+     'about one in five still never used']
+  ];
+  $('figs').innerHTML = rows.map(([now, old, p, note]) => `
+    <div class="fig">
+      <div class="big"><span class="old">${old}</span><span class="arrow">→</span><span>${now}</span></div>
+      <p>${p}</p>
+      <p class="note">${note}</p>
+    </div>`).join('');
+
+  const T = curRun().stats.tally;
+  const tt = ORDER.reduce((a, k) => a + (T[k] || 0), 0);
+  $('rowtitle').textContent = `Sentence verdicts for the 7 answers I checked (${curRun().label}, ${tt} sentences)`;
+  const mx = Math.max(1, ...ORDER.map(k => T[k] || 0));
+  $('rows').innerHTML = ORDER.map(k => `<div class="row" style="--sc:${V[k].bg};--hi:${V[k].hi}"><span>${V[k].name}</span><span class="bar"><span style="width:${(T[k] || 0) / mx * 100}%"></span></span><span class="n">${T[k] || 0}</span></div>`).join('');
+}
+
+function drawMine() {
+  const who = $('who').value;
+  const ids = Object.keys(D.lib).map(Number).filter(i => D.lib[i][0] === who);
+  mine = new Set(ids);
+  const useCur = curRun().use, useOther = (runKey === 'v1' ? D.runs.v2 : D.runs.v1).use;
+  const handed = ids.filter(i => useCur[i][0] > 0).length, cited = ids.filter(i => useCur[i][1] > 0).length;
+  const handedOther = ids.filter(i => useOther[i][0] > 0).length;
+  const cards = ids.map(i => {
+    const [, cat, words] = D.lib[i], [h, c, qs] = useCur[i];
+    const sc = c ? 'var(--blue)' : h ? 'var(--white)' : 'var(--paper)';
+    const list = qs.length ? `<ul>${qs.map(q => `<li>${esc(D.qtext[q])}</li>`).join('')}</ul>` : '';
+    return `<div class="card" style="--sc:${sc}"><span class="call">#${i}</span> <span style="color:var(--muted)">${esc(cat)}</span><q>${esc(words)}</q><p class="u">${h ? `Given to the chatbot <b>${h}</b> time${h === 1 ? '' : 's'}, cited <b>${c}</b>` : '<b>Never given to the chatbot</b>'}${c ? ' when asked:' : ''}</p>${list}</div>`;
+  }).join('');
+
+  const said = [];
+  curRun().exhibits.forEach(e => e.s.forEach((s, j) => {
+    if (s.ref != null && mine.has(s.ref) && (s.v === 'made' || s.v === 'pieced')) said.push({e, s, j});
+  }));
+  const namedNoCite = (curRun().uncited_named || []).filter(item => item.names.includes(who));
+  const saidBlocks = said.map(({e, s, j}) => `<blockquote style="--sc:${V[s.v].bg}"><span class="stamp" style="--hi:${V[s.v].hi}">${V[s.v].stamp}</span><p>&ldquo;${esc(s.t)}&rdquo;</p><p class="note" style="font-size:20px">${esc(s.why)}</p><p><a href="#${e.slug}" data-go="${e.slug}" data-s="${j}">See it in the answer</a></p></blockquote>`).join('');
+  const namedBlocks = namedNoCite.map(item => `<blockquote style="--sc:var(--white)"><span class="stamp" style="--hi:var(--white-ink)">NO MARK</span><p>Named <b>${esc(who)}</b> in an answer with no citations, to the question &ldquo;${esc(item.q)}&rdquo; (<span class="call">${item.qid}</span>)</p></blockquote>`).join('');
+  const saidHTML = (said.length || namedNoCite.length) ? `<div class="said"><h3>What it said about you (${curRun().label})</h3>${saidBlocks}${namedBlocks}</div>` : '';
+
+  const deltaNote = handed !== handedOther
+    ? ` (${runKey === 'v2' ? 'compared with' : 'compared with'} ${handedOther} of ${ids.length} on ${runKey === 'v2' ? 'Nov 20' : 'Nov 29'}).`
+    : '.';
+  $('mine').innerHTML = `<p class="mine-sum note">${handed ? `On ${runKey === 'v1' ? 'Nov 20' : 'Nov 29'}, the chatbot was given ${handed} of your ${ids.length} fragments at least once and cited ${cited}${deltaNote}` : `On ${runKey === 'v1' ? 'Nov 20' : 'Nov 29'}, the chatbot was never given any of your ${ids.length} fragments.`}${ids.length - handed ? ` The other ${ids.length - handed} never came up.` : ''}</p><div class="cards">${cards}</div>${saidHTML}`;
+  drawMap();
+}
+
+$('mine').addEventListener('click', e => {
+  const a = e.target.closest('[data-go]'); if (!a) return;
+  e.preventDefault(); show(a.dataset.go, true); select(+a.dataset.s, false);
+  $('room').scrollIntoView({behavior: noMotion() ? 'auto' : 'smooth'});
+});
+const people = [...new Set(Object.values(D.lib).map(l => l[0]))].sort((a, b) => a.localeCompare(b));
+$('who').innerHTML = people.map(p => `<option>${esc(p)}</option>`).join('');
+$('who').value = people.includes('Arvind') ? 'Arvind' : people[0];
+$('who').addEventListener('change', drawMine);
+
+function select(i, fromClick) {
+  sel = i;
+  ex.s.forEach((s, j) => $('s' + j).setAttribute('aria-pressed', j === i));
+  drawDesk();
+  drawShelf();
+  drawMap();
+  if (fromClick && phone()) $('desk').scrollIntoView({behavior: noMotion() ? 'auto' : 'smooth', block: 'start'});
+}
+
+function show(slug, push) {
+  const list = curRun().exhibits;
+  ex = list.find(e => e.slug === slug) || list[0];
+  sel = ex.s.findIndex(s => s.v === 'made');
+  if (sel < 0) sel = ex.s.findIndex(s => s.v === 'pieced');
+  if (sel < 0) sel = 0;
+  document.querySelectorAll('.q').forEach(b => b.setAttribute('aria-pressed', b.dataset.slug === ex.slug));
+  drawAnswer();
+  drawShelf();
+  drawMap();
+  const on = document.querySelector('.q[aria-pressed=true]'), box = $('qs');
+  if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - 16;
+  if (push && location.hash !== '#' + ex.slug) history.replaceState(null, '', '#' + ex.slug);
+}
+
+function setRun(nextRun) {
+  runKey = nextRun;
+  document.querySelectorAll('.runbtn').forEach(b => b.setAttribute('aria-pressed', b.dataset.run === runKey));
+  $('runnote').textContent = runKey === 'v1'
+    ? 'Nov 20: source titles weren\u2019t searched, and there was no similarity cutoff.'
+    : 'Nov 29: source titles searched, a 0.65 similarity cutoff, and a prompt that asks for a citation after every name.';
+  const curSlug = ex ? ex.slug : curRun().exhibits[0].slug;
+  show(curSlug, false);
+  drawScorecard();
+  drawMine();
+}
+
+document.querySelectorAll('.runbtn').forEach(b => b.addEventListener('click', () => setRun(b.dataset.run)));
+$('qs').innerHTML = D.runs.v1.exhibits.map(e => `<button class="q" type="button" data-slug="${e.slug}" aria-pressed="false">${esc(SHORT[e.slug] || e.q)}</button>`).join('');
+$('qs').addEventListener('click', e => { const b = e.target.closest('.q'); if (b) show(b.dataset.slug, true); });
+$('reply').addEventListener('click', e => { const b = e.target.closest('.s'); if (b) select(+b.id.slice(1), true); });
+$('desk').addEventListener('click', e => {
+  const a = e.target.closest('.back'); if (!a) return;
+  e.preventDefault(); const t = $(a.getAttribute('href').slice(1)); t.scrollIntoView({block: 'center'}); t.focus();
+});
+const darkQ = matchMedia('(prefers-color-scheme: dark)');
+darkQ.addEventListener('change', drawShelf);
+const themeWatch = new MutationObserver(drawShelf);
+themeWatch.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+$('legend').innerHTML = ORDER.map(k => `<div style="--sc:${V[k].bg};--hi:${V[k].hi}"><span class="stamp">${V[k].stamp}</span><p>${V[k].text}</p></div>`).join('');
+
+const start = () => {
+  const h = location.hash.slice(1);
+  if (D.runs[runKey].exhibits.some(e => e.slug === h)) show(h, false);
+  else setRun(runKey);
+};
+addEventListener('hashchange', start);
+setRun('v1');
+start();
+}
+</script>
+
+<script>
+(() => {
+const PAGES = ['start','slips','scorecard','fragments','story','method'];
+const ALIAS = {room:'slips', numbers:'scorecard', yours:'fragments', making:'story', about:'start', sources:'method'};
+function pageFor(h) {
+  if (!h) return 'start';
+  if (PAGES.includes(h)) return h;
+  if (ALIAS[h]) return ALIAS[h];
+  if (document.querySelector('.q[data-slug="' + CSS.escape(h) + '"]')) return 'slips';
+  const el = document.getElementById(h);
+  const pg = el && el.closest('.page');
+  return pg ? pg.dataset.page : 'start';
+}
+let cur = null;
+function go(name, keepScroll) {
+  document.querySelectorAll('.page').forEach(p => { p.hidden = p.dataset.page !== name; });
+  document.querySelectorAll('#pagenav a').forEach(a => {
+    if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  const label = document.querySelector('#pagenav a[href="#' + name + '"]');
+  document.title = name === 'start' ? 'Shelf Marks' : (label ? label.textContent : name) + ' | Shelf Marks';
+  if (!keepScroll && cur !== name) scrollTo(0, 0);
+  cur = name;
+}
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const name = pageFor(h);
+  go(name);
+  if (h === 'sources') { const s = document.getElementById('sources'); if (s) s.scrollIntoView(); }
+}
+addEventListener('hashchange', route);
+document.getElementById('mine').addEventListener('click', e => {
+  if (e.target.closest('[data-go]')) { go('slips', true); setTimeout(() => scrollTo(0, 0), 0); }
+});
+route();
+})();
+</script>
+</body>
+</html>
