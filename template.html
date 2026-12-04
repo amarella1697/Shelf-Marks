@@ -369,8 +369,8 @@ h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
 <div>
 <p class="intro">In a closed-stack library you can&rsquo;t browse the shelves. You copy a book&rsquo;s <b>shelf mark</b>, its call number, onto a request slip, and a librarian brings you that book. Our class chatbot answers questions from 161 fragments that students collected this semester, and after its sentences it writes call numbers like <span class="call">[#92]</span> to show which fragment each one came from.</p>
 <p class="intro">A citation like that looks like proof. I wanted to know how often the fragment really says what the sentence claims, and whether better search and stricter instructions would fix the answers where it doesn&rsquo;t. On this site you can pull the slip for any citation and read the fragment yourself.</p>
-<p class="finding">In our Nov 20 test run, all 101 of the chatbot&rsquo;s citations pointed to fragments it had actually been given, so by the usual check it never cited the wrong thing. When I read seven of its answers sentence by sentence, only 11 of 38 sentences said something the cited fragment supports.</p>
-<p class="scope"><b>Which chatbot is this?</b> Every answer on this site comes from our team&rsquo;s recorded test runs on Nov 20 and Nov 29, using <span class="call">llama3.2:3b</span>, a small model that runs on a laptop. The public <a href="https://writing-machines-rag.vercel.app/">Ask the Archive</a> chatbot now uses Claude Haiku 5.5, so its answers won&rsquo;t match these.</p>
+<p class="finding">In V1, our first version of the chatbot, all 101 of the chatbot&rsquo;s citations pointed to fragments it had actually been given, so by the usual check it never cited the wrong thing. When I read seven of its answers sentence by sentence, only 11 of 38 sentences said something the cited fragment supports.</p>
+<p class="scope"><b>Which chatbot is this?</b> Every answer on this site comes from our team&rsquo;s recorded test runs of two versions of the chatbot, V1 and V2, both using <span class="call">llama3.2:3b</span>, a small model that runs on a laptop. The public <a href="https://writing-machines-rag.vercel.app/">Ask the Archive</a> chatbot now uses Claude Haiku 5.5, so its answers won&rsquo;t match these.</p>
 <p><a class="go" href="#slips">Pull the first slip</a></p>
 </div>
 <div>
@@ -415,11 +415,11 @@ h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
 <section class="band pagehead">
 <div class="wrap">
 <h2 class="ph">The slips</h2>
-<p class="lead">Each tab below is one question we asked the chatbot. Its answer is on the left, and each sentence is colored by what I found when I compared it with the fragment it cites. Click a sentence to see that fragment on the right. The two buttons switch between the original chatbot (Nov 20) and the version after our fixes (Nov 29).</p>
+<p class="lead">Each tab below is one question we asked the chatbot. Its answer is on the left, and each sentence is colored by what I found when I compared it with the fragment it cites. Click a sentence to see that fragment on the right. The two buttons switch between V1, our first version of the chatbot, and V2, the version after our fixes.</p>
 <div class="controls">
 <div class="runbar" role="group" aria-label="Benchmark run">
-<button class="runbtn" type="button" data-run="v1" aria-pressed="true">Run 1: Nov 20 Baseline</button>
-<button class="runbtn" type="button" data-run="v2" aria-pressed="false">Run 2: Nov 29 After Fixes</button>
+<button class="runbtn" type="button" data-run="v1" aria-pressed="true">V1: first version</button>
+<button class="runbtn" type="button" data-run="v2" aria-pressed="false">V2: after fixes</button>
 </div>
 <p class="runnote" id="runnote"></p>
 </div>
@@ -447,7 +447,7 @@ h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
 <section class="band simband" aria-labelledby="simt">
 <div class="wrap">
 <h3 id="simt">Why the chatbot got these five fragments</h3>
-<p class="lead simlead">The search step scores every fragment by how similar it is to the question (1.0 would be identical) and passes the top five to the model. On Nov 29 the chatbot refuses if even the best score is under 0.65.</p>
+<p class="lead simlead">The search step scores every fragment by how similar it is to the question (1.0 would be identical) and passes the top five to the model. In V2 the chatbot refuses if even the best score is under 0.65.</p>
 <aside class="simbox" aria-label="Similarity scores vs cutoff">
 <p class="simsub" id="simsub"></p>
 <div class="simlist" id="simlist"></div>
@@ -462,7 +462,7 @@ h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
 <section id="numbers" class="band alt" aria-labelledby="numt">
 <div class="wrap">
 <h2 id="numt">Every citation pointed to a real fragment. Better search didn&rsquo;t fix the rest.</h2>
-<p class="lead">We ran all 51 test questions twice. Before the second run on Nov 29, we added source titles to the search index, set a 0.65 similarity cutoff so the chatbot refuses questions the archive can&rsquo;t answer, and told the model to put a citation after every name. Search and refusals improved. The 3-billion-parameter model still left out citations and mixed up classmates.</p>
+<p class="lead">We ran all 51 test questions on two versions of the chatbot. For V2, we added source titles to the search index, set a 0.65 similarity cutoff so the chatbot refuses questions the archive can&rsquo;t answer, and told the model to put a citation after every name. Search and refusals improved. The 3-billion-parameter model still left out citations and mixed up classmates.</p>
 <div class="figs" id="figs"></div>
 <div class="legend" id="legend"></div>
 <h3 id="rowtitle"></h3>
@@ -481,14 +481,14 @@ h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
 <h2 id="yourst">Your fragments</h2>
 <p class="lead">Pick a name to see which of that person&rsquo;s fragments the chatbot was given, which ones it cited, and what it said about them. The counts cover all 51 test questions in the selected run. The map at the bottom shows where those fragments sit in the archive.</p>
 <div class="controls"><div class="runbar" role="group" aria-label="Benchmark run">
-<button class="runbtn" type="button" data-run="v1" aria-pressed="true">Run 1: Nov 20 Baseline</button>
-<button class="runbtn" type="button" data-run="v2" aria-pressed="false">Run 2: Nov 29 After Fixes</button>
+<button class="runbtn" type="button" data-run="v1" aria-pressed="true">V1: first version</button>
+<button class="runbtn" type="button" data-run="v2" aria-pressed="false">V2: after fixes</button>
 </div></div>
 <label class="pick">Contributor <select id="who"></select></label>
 <div id="mine"></div>
 <div class="mapblock" id="map">
 <h3 id="mapt">Where these fragments sit in the archive</h3>
-<p class="lead">Each dot is one of the 161 fragments. Dots sit close together when their embeddings are similar. Embeddings are the lists of numbers the search step uses to compare a question with each fragment. The layout changes between runs because on Nov 29 each fragment&rsquo;s source title was embedded with it.</p>
+<p class="lead">Each dot is one of the 161 fragments. Dots sit close together when their embeddings are similar. Embeddings are the lists of numbers the search step uses to compare a question with each fragment. The layout changes between runs because in V2 each fragment&rsquo;s source title was embedded with it.</p>
 <div class="mapbox"><svg id="mapsvg" viewBox="0 0 1000 560" role="img" aria-labelledby="mapcap"></svg></div>
 <p class="shelfkey" id="mapkey"></p>
 <p class="mapcap note" id="mapcap" aria-live="polite">Click a dot to see whose fragment it is.</p>
@@ -522,7 +522,7 @@ h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
 <div>
 <h3>How I checked</h3>
 <p><b>The 51 questions.</b> Our team wrote 20 questions that ask for one specific fragment, 10 about a source, 9 about a theme, 6 about a contributor, and 6 the archive can&rsquo;t answer. Each question has a list of the fragments that count as correct answers.</p>
-<p><b>Two runs.</b> Run 1 (Nov 20) used the original pipeline: <span class="call">nomic-embed-text</span> for search, <span class="call">llama3.2:3b</span> to write answers, the top five fragments per question, and temperature 0.2. Run 2 (Nov 29, saved as <span class="call">fixes4</span>) embedded each fragment&rsquo;s source title with it, added a 0.65 cosine similarity cutoff, and told the model to write citations as <span class="call">Name [#id]</span>.</p>
+<p><b>Two versions.</b> V1 used the original pipeline: <span class="call">nomic-embed-text</span> for search, <span class="call">llama3.2:3b</span> to write answers, the top five fragments per question, and temperature 0.2. V2 (saved as <span class="call">fixes4</span>) embedded each fragment&rsquo;s source title with it, added a 0.65 cosine similarity cutoff, and told the model to write citations as <span class="call">Name [#id]</span>.</p>
 <p><b>The slips.</b> For the seven answers on the slips page, I split each answer into sentences and compared each sentence with the full quotation and annotation of the fragment it cites.</p>
 </div>
 <div>
@@ -546,7 +546,7 @@ h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
  "gold": []}</code></pre>
 </figure>
 <figure class="printout">
-<figcaption><b>The model&rsquo;s instructions (Nov 29).</b> The rules every answer was written under, from <span class="call">rag/generate.py</span>. The second rule is the citation fix.</figcaption>
+<figcaption><b>The model&rsquo;s instructions (V2).</b> The rules every answer was written under, from <span class="call">rag/generate.py</span>. The second rule is the citation fix.</figcaption>
 <pre><code>Rules:
 - Use only the fragments below and do not add outside claims.
 - Every sentence that uses a fragment must include its exact
@@ -560,7 +560,7 @@ h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
   fragments don't answer if none are relevant.</code></pre>
 </figure>
 <figure class="printout">
-<figcaption><b>The refusal cutoff (Nov 29).</b> If the best search score is below 0.65, the chatbot returns a fixed refusal and the model never runs. From <span class="call">rag/generate.py</span> and <span class="call">rag/config.py</span>.</figcaption>
+<figcaption><b>The refusal cutoff (V2).</b> If the best search score is below 0.65, the chatbot returns a fixed refusal and the model never runs. From <span class="call">rag/generate.py</span> and <span class="call">rag/config.py</span>.</figcaption>
 <pre><code>MIN_SIMILARITY = 0.65
 NO_ANSWER = "The archive doesn't cover this. None of its
              fragments answer the question."
@@ -574,7 +574,7 @@ def answer_or_refuse(question, hits, entrant=None):
 <figure class="printout wide">
 <figcaption><b>Benchmark reports, side by side.</b> Figures copied from the two generated reports (<span class="call">results/2026-11-20_0421/report.md</span> and <span class="call">results/fixes4/report.md</span>), 51 questions each.</figcaption>
 <table class="rep">
-<thead><tr><th scope="col">Measure</th><th scope="col">Nov 20</th><th scope="col">Nov 29</th></tr></thead>
+<thead><tr><th scope="col">Measure</th><th scope="col">V1</th><th scope="col">V2</th></tr></thead>
 <tbody>
 <tr><th scope="row">Correct fragment in the chatbot&rsquo;s top five search results</th><td>91%</td><td>98%</td></tr>
 <tr><th scope="row">Same test, plain keyword search with no AI (BM25)</th><td>91%</td><td>100%</td></tr>
@@ -704,7 +704,7 @@ function drawDesk() {
 }
 
 function drawAnswer() {
-  $('runpill').textContent = curRun().label.toUpperCase();
+  $('runpill').textContent = runKey === 'v1' ? 'V1: first version' : 'V2: after fixes';
   $('qtitle').textContent = ex.q;
   $('lede').textContent = ex.lede;
   const sec = ex.seconds === 0 ? '0.0 seconds (stopped by 0.65 cutoff)' : `${Math.round(ex.seconds)} seconds`;
@@ -724,7 +724,7 @@ function drawAnswer() {
       : `With source titles searched, it found and cited 4 of the 5 (<span class="call">#90 #106 #118 #159</span>). Only <span class="call">#${ex.missed[0]}</span> fell outside the top five results.`);
   }
   if (ex.missed.length && ex.slug === 'eliza') {
-    notes.push(`Fragment <span class="call">#60</span> quotes ELIZA, but it ranked below the top five results. On Nov 29 the 0.65 cutoff refused the question outright.`);
+    notes.push(`Fragment <span class="call">#60</span> quotes ELIZA, but it ranked below the top five results. In V2 the 0.65 cutoff refused the question outright.`);
   }
   if (!ex.cited.length && ex.seconds > 0) notes.push('No citations at all. To check any of it, you’d have to search the archive yourself.');
   $('after').innerHTML = notes.join(' ');
@@ -765,9 +765,9 @@ function drawSim() {
   const top = ex.scores[0];
   const cutPct = 65;
   $('simsub').textContent = runKey === 'v1'
-    ? 'The Nov 20 version had no cutoff, so all five fragments went to the model whatever their score.'
+    ? 'V1 had no cutoff, so all five fragments went to the model whatever their score.'
     : (top < 0.65
-        ? `The top score (${top.toFixed(3)}) is below 0.65, so the Nov 29 version refused before the model wrote anything.`
+        ? `The top score (${top.toFixed(3)}) is below 0.65, so V2 refused before the model wrote anything.`
         : `The top score (${top.toFixed(3)}) is above 0.65, so the fragments went to the model.`);
   $('simlist').innerHTML = ex.given.map((id, idx) => {
     const sc = ex.scores[idx];
@@ -798,7 +798,7 @@ function drawScorecard() {
      'of citations pointed to a fragment we had marked as a correct answer. Neither run cited a fragment it hadn’t been given.',
      'citations got more precise'],
     [`${S2.unans_clean}<small>/${S2.unanswerable}</small>`, `${S1.unans_clean}/${S1.unanswerable}`,
-     'questions the archive can’t answer were refused with no citations attached. On Nov 29 the cutoff refused them before the model ran.',
+     'questions the archive can’t answer were refused with no citations attached. In V2 the cutoff refused them before the model ran.',
      'it also refused one question the archive can answer (ELIZA)'],
     [`${S2.uncited}<small>/${S2.answerable}</small>`, `${S1.uncited}/${S1.answerable}`,
      'answerable questions got answers with no citations at all, including T07, which named three classmates anyway.',
@@ -845,9 +845,9 @@ function drawMine() {
   const saidHTML = (said.length || namedNoCite.length) ? `<div class="said"><h3>What it said about you (${curRun().label})</h3>${saidBlocks}${namedBlocks}</div>` : '';
 
   const deltaNote = handed !== handedOther
-    ? ` (${runKey === 'v2' ? 'compared with' : 'compared with'} ${handedOther} of ${ids.length} on ${runKey === 'v2' ? 'Nov 20' : 'Nov 29'}).`
+    ? ` (${runKey === 'v2' ? 'compared with' : 'compared with'} ${handedOther} of ${ids.length} in ${runKey === 'v2' ? 'V1' : 'V2'}).`
     : '.';
-  $('mine').innerHTML = `<p class="mine-sum note">${handed ? `On ${runKey === 'v1' ? 'Nov 20' : 'Nov 29'}, the chatbot was given ${handed} of your ${ids.length} fragments at least once and cited ${cited}${deltaNote}` : `On ${runKey === 'v1' ? 'Nov 20' : 'Nov 29'}, the chatbot was never given any of your ${ids.length} fragments.`}${ids.length - handed ? ` The other ${ids.length - handed} never came up.` : ''}</p><div class="cards">${cards}</div>${saidHTML}`;
+  $('mine').innerHTML = `<p class="mine-sum note">${handed ? `In ${runKey.toUpperCase()}, the chatbot was given ${handed} of your ${ids.length} fragments at least once and cited ${cited}${deltaNote}` : `In ${runKey.toUpperCase()}, the chatbot was never given any of your ${ids.length} fragments.`}${ids.length - handed ? ` The other ${ids.length - handed} never came up.` : ''}</p><div class="cards">${cards}</div>${saidHTML}`;
   drawMap();
 }
 
@@ -889,8 +889,8 @@ function setRun(nextRun) {
   runKey = nextRun;
   document.querySelectorAll('.runbtn').forEach(b => b.setAttribute('aria-pressed', b.dataset.run === runKey));
   $('runnote').textContent = runKey === 'v1'
-    ? 'Nov 20: source titles weren\u2019t searched, and there was no similarity cutoff.'
-    : 'Nov 29: source titles searched, a 0.65 similarity cutoff, and a prompt that asks for a citation after every name.';
+    ? 'V1: source titles weren\u2019t searched, and there was no similarity cutoff.'
+    : 'V2: source titles searched, a 0.65 similarity cutoff, and a prompt that asks for a citation after every name.';
   const curSlug = ex ? ex.slug : curRun().exhibits[0].slug;
   show(curSlug, false);
   drawScorecard();
