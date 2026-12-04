@@ -293,10 +293,10 @@ footer{font-size:16px}
 /* ---- multi-page layout ---- */
 .page[hidden]{display:none}
 .mast{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
-.mastin{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 32px}
-.brand{font-size:24px;text-decoration:none;padding:12px 0;letter-spacing:-.01em}
-#pagenav{display:flex;flex-wrap:wrap;gap:0 20px;margin:0;border:0}
-#pagenav a{flex:none;padding:14px 0 12px;font-size:16px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent}
+.mastin{display:flex;align-items:stretch;justify-content:space-between;gap:0 32px;min-height:58px}
+.brand{display:flex;align-items:center;font-size:23px;line-height:1;font-weight:500;text-decoration:none;letter-spacing:-.01em;flex:none;padding-top:3px}
+#pagenav{display:flex;flex-wrap:nowrap;align-items:stretch;gap:0 24px;margin:0;border:0}
+#pagenav a{flex:none;display:flex;align-items:center;line-height:1;padding:3px 0 0;font-size:16px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent}
 #pagenav a:hover{color:var(--lamp)}
 #pagenav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--lamp)}
 html{scroll-padding-top:70px}
@@ -320,12 +320,14 @@ h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
 .next a{color:var(--lamp)}
 .page .band.alt{border-top:0}
 #p-start #about{border-top:1px solid var(--rule)}
-@media(max-width:860px){.startgrid{grid-template-columns:minmax(0,1fr)}.mastin{gap:0 18px}#pagenav{gap:0 14px;overflow-x:auto;flex-wrap:nowrap;max-width:100%}#pagenav a{white-space:nowrap}}
+@media(max-width:1100px){.mastin{flex-direction:column;align-items:flex-start}.brand{padding:14px 0 2px}#pagenav{min-height:46px;max-width:100%;overflow-x:auto;align-self:stretch}#pagenav a{white-space:nowrap}}
+@media(max-width:860px){.startgrid{grid-template-columns:minmax(0,1fr)}#pagenav{gap:0 16px}}
 
 /* merged fragments page, sim band, printouts */
 .mapblock{margin-top:44px}
 .mapblock .lead{margin-bottom:16px}
-.mapblock .mapbox{max-width:980px}
+.mapblock .mapbox{max-width:680px}
+#mapsvg text{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round;font-size:17px}
 #mapsvg .d.pn{fill:var(--paper);stroke:var(--canary-ink);stroke-width:2.5}
 #mapsvg .d.pg{fill:var(--canary-ink)}
 #mapsvg .d.pc{fill:var(--canary-ink);stroke:var(--ink);stroke-width:3}
@@ -343,6 +345,19 @@ h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
 .rep thead th{font-weight:600}
 .rep td{font-variant-numeric:tabular-nums;width:6em}
 .repnote{font-size:16px;margin:12px 0 0;max-width:44em}
+
+/* research story essay */
+.story{max-width:40em;margin-top:8px}
+.storyhead{margin:0 0 26px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.storyhead h3{font-size:clamp(26px,2.8vw,34px);font-weight:500;line-height:1.15;margin:0 0 12px}
+.storyby{margin:0;font-size:16px;color:var(--muted);line-height:1.5}
+.story>p{font-size:19px;line-height:1.7;margin:0 0 1.1em;text-wrap:pretty}
+.storyfigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:30px 0 34px;width:min(1180px,90vw)}
+.storyfigs figure{margin:0}
+.storyfigs img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:top;border:1px solid var(--rule);background:var(--white)}
+.storyfigs figcaption{font-size:15px;margin-top:8px;color:var(--muted)}
+.storycite{font-size:16px;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px;margin-top:28px}
+@media(max-width:760px){.storyfigs{grid-template-columns:minmax(0,1fr);width:auto}}
 </style>
 </head>
 <body>
@@ -386,7 +401,7 @@ h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
 <li><a href="#slips">The slips</a>: pick a question, click a sentence, and read the fragment it cites.</li>
 <li><a href="#scorecard">Scorecard</a>: results for all 51 test questions, before and after our fixes.</li>
 <li><a href="#fragments">Your fragments</a>: whether the chatbot was ever given your fragments, what it said about them, and where they sit on a map of the archive.</li>
-<li><a href="#story">Research story</a>: how the site changed as the results came in.</li>
+<li><a href="#story">Research story</a>: my essay on how the project came about and changed along the way.</li>
 <li><a href="#method">Method and sources</a>: the real test files, prompt, and results tables, plus limits and works cited.</li>
 </ol>
 </div>
@@ -501,14 +516,25 @@ h2.ph{font-size:clamp(34px,4vw,50px);margin-bottom:10px}
 <div class="page" data-page="story" id="p-story" hidden>
 <section id="making" class="band alt" aria-labelledby="makingt">
 <div class="wrap">
-<h2 id="makingt">Research story: how the site was made</h2>
-<p class="lead">I ran the benchmark first and changed the design as the results came in. These are four versions of the page.</p>
-<ol class="making">
-<li><img src="stage1_first_design_blue.png" alt="First version: a dark blue dashboard of benchmark numbers" loading="lazy"><p>A dark dashboard of benchmark scores. It looked like a tech product and hid the sentences, so I dropped it.</p></li>
-<li><img src="stage2_request_slips.png" alt="Second version: the answer beside a pastel request slip" loading="lazy"><p>Request slips. Each sentence in an answer links to the fragment its citation points to.</p></li>
-<li><img src="stage3_made_up_slip.png" alt="A pink made-up slip for fragment 92" loading="lazy"><p>The first made-up slip. The chatbot said my own fragment, #92, argued the opposite of what I wrote.</p></li>
-<li><img src="stage4_map.png" alt="Map of all 161 fragments by similarity" loading="lazy"><p>The fragment map and the name lookup, so any student can see whether the chatbot ever used their fragments.</p></li>
-</ol>
+<h2 id="makingt">Research story</h2>
+<article class="story" aria-labelledby="storytitle">
+<header class="storyhead">
+<h3 id="storytitle">Was Every Call Number Real?</h3>
+<p class="storyby">Arvind Marella<br>ENGL 178 Writing Machines<br>Prof. Ainehi Edoro<br>4 December 2026</p>
+</header>
+<p>When I asked our class chatbot which fragment says data centers could be thought of as libraries, it cited [#92], which is my fragment. It picked the right source, but then it gave me Karen Hao’s words and said I argued the opposite of what I actually wrote. I thought that was really interesting, since it used a real source and still got wrong what it said. It reminded me of early consumer chatbots in 2024, which hallucinated a lot even when they pulled from outside sources correctly.</p>
+<p>My idea for this project came from the class archive. Searching “Babel” in it got me 13 entries from 11 people across 8 constellations, and a lot of them were about searching for something. My own fragment came from Jonathan Basile’s Library of Babel website. Search a sentence there and it gives you a hexagon, a shelf, a volume and a page, so it feels like the sentence was sitting there the whole time, but the page is only made when you search. In my annotation I said chatbots give me the same feeling, because their answers seem looked up but they’re made right when we ask. RAG (retrieval-augmented generation) is supposed to fix that by looking things up first, but real products still hallucinate. Legal research tools sold as hallucination-free still hallucinated more than 17 percent of the time (Magesh et al.), and eight AI search tools got more than 60 percent of queries wrong (Jaźwińska and Chandrasekar). So, I asked how much of a cited RAG answer actually comes from its sources, and how much the model fabricates for the response.</p>
+<p>For building the RAG model, I volunteered for the benchmarking phase since my project was about how a model pulls information, and it gave me a firsthand look at how the model reacts to the questions and sources it is given. I expected the citations to be accurate, since the chatbot could only use the fragments our class wrote, and in V1 of our pipeline it looked like I was right: all 101 citations across 51 test questions pointed to fragments the model had been given. But when I went through seven of the answers sentence by sentence, only 11 of the 38 sentences said something the cited fragment actually supports. The other sentences stretched a fragment, combined two of them, didn’t cite anything, or cited a real fragment that says something different. Giving it more sources didn’t help either. With every fragment from one student, half its answers had no citation.</p>
+<p>For V2 we added source titles to the search, a cutoff so the chatbot refuses questions the archive can’t answer, and a rule that it has to cite every name it mentions. Search got better and it refused every off-topic question, but on a question about measuring emotion it still left out every citation and mixed up three classmates, me included. In spite of our fixes, the model still hallucinated. Like people, models can make mistakes, and because they aggregate information from different places, a source that matters can get left out.</p>
+<p>My first version of the website was a quick attempt at a framework, and it looked tacky and AI generated (fig. 1). After that I built it around a library catalog with request slips (fig. 2), and the final version uses a serif font and lets you click any sentence to pull the slip for the fragment it cites (fig. 3). I went with a catalog as people usually trust citations given by AI models without checking them. On this site, the visitors will have to pull the slip themselves.</p>
+<div class="storyfigs">
+<figure><img src="stage1_first_design_blue.png" alt="The first version of the site: a dark blue dashboard of benchmark scores" loading="lazy"><figcaption>Fig. 1. The first version of the site, a dashboard of benchmark scores.</figcaption></figure>
+<figure><img src="stage3_made_up_slip.png" alt="A middle version of the site showing the pink made-up slip for fragment 92" loading="lazy"><figcaption>Fig. 2. A middle version: the made-up slip for fragment #92.</figcaption></figure>
+<figure><img src="stage5_final_slip.png" alt="The made-up slip for fragment 92 on the final site" loading="lazy"><figcaption>Fig. 3. The same slip on the final site.</figcaption></figure>
+</div>
+<p>I think a lot of people assume chatbots always pull accurate information from their sources, but a model can find the right source and still misread it. More and more people are using AI answers as their fastest way to get information, so those answers still need to be checked, whether that’s a quick skim of the sources or full-on research. While present-day models are better at catching their own hallucinations, the model we used for this project, Llama 3.2, came out in September 2024 (Meta). This is still relatively early in the era of commercial AI, and this model showed how far apart its sources and its answers could be. This project taught me to check the sources AI models cite so I know the information I’m getting is accurate.</p>
+<p class="storycite">Works cited for this essay are listed under <a href="#sources">Method and sources</a>.</p>
+</article>
 </div>
 </section>
 <div class="wrap padx"><p class="next"><a href="#method">Next: method and sources</a></p></div>
@@ -598,7 +624,10 @@ def answer_or_refuse(question, hits, entrant=None):
 <li>Gao, Tianyu, et al. &ldquo;Enabling Large Language Models to Generate Text with Citations.&rdquo; <i>Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing</i>, Association for Computational Linguistics, 2023, pp. 6465&ndash;88, <a href="https://aclanthology.org/2023.emnlp-main.398">aclanthology.org/2023.emnlp-main.398</a>.</li>
 <li>Gebru, Timnit, et al. &ldquo;Datasheets for Datasets.&rdquo; <i>Communications of the ACM</i>, vol. 64, no. 12, 2021, pp. 86&ndash;92.</li>
 <li>Hao, Karen. <i>Empire of AI</i>. Penguin Press, 2025.</li>
+<li>Ja&#378;wi&#324;ska, Klaudia, and Aisvarya Chandrasekar. &ldquo;AI Search Has a Citation Problem.&rdquo; <i>Columbia Journalism Review</i>, 6 Mar. 2025, <a href="https://www.cjr.org/tow_center/we-compared-eight-ai-search-engines-theyre-all-bad-at-citing-news.php">www.cjr.org/tow_center/we-compared-eight-ai-search-engines-theyre-all-bad-at-citing-news.php</a>.</li>
 <li>Liu, Nelson F., et al. &ldquo;Evaluating Verifiability in Generative Search Engines.&rdquo; <i>Findings of the Association for Computational Linguistics: EMNLP 2023</i>, Association for Computational Linguistics, 2023, pp. 7001&ndash;25, <a href="https://aclanthology.org/2023.findings-emnlp.467">aclanthology.org/2023.findings-emnlp.467</a>.</li>
+<li>Magesh, Varun, et al. &ldquo;Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools.&rdquo; <i>Journal of Empirical Legal Studies</i>, vol. 22, 2025, pp. 216&ndash;42, <a href="https://doi.org/10.1111/jels.12413">doi.org/10.1111/jels.12413</a>.</li>
+<li>Meta. &ldquo;Llama 3.2: Revolutionizing Edge AI and Vision with Open, Customizable Models.&rdquo; <i>Meta AI</i>, 25 Sept. 2024, <a href="https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/">ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices</a>.</li>
 <li>Mitchell, Margaret, et al. &ldquo;Model Cards for Model Reporting.&rdquo; <i>Proceedings of the Conference on Fairness, Accountability, and Transparency</i>, ACM, 2019, pp. 220&ndash;29, <a href="https://doi.org/10.1145/3287560.3287596">doi.org/10.1145/3287560.3287596</a>.</li>
 <li>Schaul, Kevin, et al. &ldquo;Inside the Secret List of Websites That Make AI like ChatGPT Sound Smart.&rdquo; <i>The Washington Post</i>, 19 Apr. 2023.</li>
 <li>Wallat, Jonas, et al. &ldquo;Correctness Is Not Faithfulness in RAG Attributions.&rdquo; <i>arXiv</i>, 2024, <a href="https://arxiv.org/abs/2412.18004">arxiv.org/abs/2412.18004</a>.</li>
@@ -740,7 +769,8 @@ function drawMap() {
   const ids = Object.keys(D.maps[runKey]).map(Number);
   const st = id => !mine || !mine.has(id) ? 0 : use[id][1] > 0 ? 3 : use[id][0] > 0 ? 2 : 1;
   ids.sort((a, b) => st(a) - st(b));
-  let out = '';
+  let out = '', labels = '';
+  const marked = [];
   for (const id of ids) {
     const [x, y] = pos(id), s = st(id), cls = ['d'];
     let r = 6;
@@ -748,9 +778,23 @@ function drawMap() {
     if (s === 2) { cls.push('pg'); r = 10; }
     if (s === 3) { cls.push('pc'); r = 10; }
     out += `<circle class="${cls.join(' ')}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" data-id="${id}"><title>#${id}, ${esc(D.lib[id][0])}</title></circle>`;
-    if (s) out += `<text x="${(x + r + 4).toFixed(1)}" y="${(y + 5).toFixed(1)}">#${id}</text>`;
+    if (s) marked.push({id, x, y, r});
   }
-  $('mapsvg').innerHTML = out;
+  const boxes = marked.map(m => ({x0: m.x - m.r, y0: m.y - m.r, x1: m.x + m.r, y1: m.y + m.r}));
+  const hit = (b) => boxes.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+  for (const m of marked) {
+    const w = 11 * (String(m.id).length + 1), h = 16;
+    const tries = [[m.x + m.r + 4, m.y + 5, 'start'], [m.x - m.r - 4, m.y + 5, 'end'], [m.x, m.y - m.r - 6, 'middle'], [m.x, m.y + m.r + 17, 'middle']];
+    let pick = tries[0];
+    for (const tr of tries) {
+      const [tx, ty, anc] = tr;
+      const x0 = anc === 'start' ? tx : anc === 'end' ? tx - w : tx - w / 2;
+      const box = {x0, y0: ty - 13, x1: x0 + w, y1: ty - 13 + h};
+      if (!hit(box)) { pick = tr; boxes.push(box); break; }
+    }
+    labels += `<text x="${pick[0].toFixed(1)}" y="${pick[1].toFixed(1)}" text-anchor="${pick[2]}">#${m.id}</text>`;
+  }
+  $('mapsvg').innerHTML = out + labels;
   const who = $('who').value;
   $('mapsvg').setAttribute('aria-label', `Map of all 161 fragments (${curRun().label}), with ${who}'s fragments marked.`);
   $('mapkey').innerHTML = [
